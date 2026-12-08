@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear vs. Binary Search Lab</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;background:#f3f6fb;color:#17253c;margin:0;padding:22px}main{max-width:850px;margin:auto}h1{margin-bottom:5px}.subtitle{color:#53647b}.panel{background:white;border:1px solid #dbe2ed;border-radius:12px;padding:17px;margin:14px 0}.buttons{display:flex;flex-wrap:wrap;gap:9px}button{font:inherit;cursor:pointer;border-radius:8px}.action{padding:10px 14px;background:white;border:1px solid #b9c6d7;font-weight:bold}.action.active,.action.primary{background:#245bc0;color:white;border-color:#245bc0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;text-align:center}.stat{background:#eaf0fb;border-radius:9px;padding:11px 5px}.stat strong{display:block;font-size:26px;margin-top:4px}.cards{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:18px 0}.card{height:55px;background:#2563eb;color:white;border:2px solid #1d4ed8;font-size:19px;font-weight:bold}.card.revealed{background:#e2e8f0;color:#17253c}.card.eliminated{opacity:.28;cursor:default}.card.found{background:#16834a;color:white;opacity:1}.card.middle{outline:4px solid #f59e0b;outline-offset:2px}.card:disabled{cursor:default}#message{font-weight:bold;min-height:24px}.results{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:15px}.result-number{font-size:28px;font-weight:bold}.challenge{background:#fff5d9;border:1px solid #e4c76b;padding:13px;border-radius:9px;margin-top:12px}li{margin-bottom:7px}.note{color:#53647b;font-size:14px}@media(max-width:500px){body{padding:10px}.cards{gap:4px}.card{height:43px;font-size:15px}.panel{padding:12px}.stat strong{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Linear Search vs. Binary Search</h1>
+<p class="subtitle">Digital Manipulatives — Exploring Computer Science</p>
+<div class="panel"><div class="buttons">
+<button class="action active" id="linearBtn">1. Linear Search</button>
+<button class="action" id="binaryBtn">2. Binary Search</button>
+<button class="action" id="newBtn">↻ New Challenge</button>
+</div></div>
+<div class="stats">
+<div class="stat">Find Number<strong id="target">?</strong></div>
+<div class="stat">Comparisons<strong id="count">0</strong></div>
+<div class="stat">Possible Cards<strong id="remaining">32</strong></div>
+</div>
+<div class="panel"><h2 id="heading">Linear Search</h2><p id="instructions"></p><div id="cards" class="cards"></div><p id="message" aria-live="polite"></p></div>
+<div class="panel"><h3>Algorithm</h3><ol id="algorithm"></ol></div>
+<div class="panel"><h3>Comparison Results</h3><div class="results">
+<div>Linear Search<div class="result-number" id="linearResult">—</div></div>
+<div>Binary Search<div class="result-number" id="binaryResult">—</div></div>
+</div><div id="challenge" class="challenge" hidden><strong>Comparison Challenge Unlocked!</strong><p>Linear Search took at least 20 comparisons. Now find the SAME target using Binary Search.</p><button class="action primary" id="tryBinary">Try Binary Search</button></div><p id="savings"></p></div>
+<div class="panel"><h3>Student Challenge</h3><ol>
+<li>Complete Linear Search with randomly ordered, face-down cards.</li>
+<li>If Linear Search takes fewer than 20 comparisons, click <strong>New Challenge</strong> and try again.</li>
+<li>Once it takes at least 20 comparisons, complete Binary Search with the <strong>same target</strong>.</li>
+<li>Record both comparison counts on your worksheet.</li>
+<li>Explain why Binary Search is usually more efficient for sorted data.</li>
+</ol><p class="note">In Binary Search, cards are face down but arranged in ascending order. The orange outline identifies the middle card to reveal next.</p></div>
+</main>
+<script>
+'use strict';
+const TOTAL=32;
+const el=id=>document.getElementById(id);
+let target,randomNumbers,mode,comparisons,revealed,low,high,finished,results;
+function shuffle(numbers){for(let i=numbers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[numbers[i],numbers[j]]=[numbers[j],numbers[i]];}return numbers;}
+function newChallenge(){target=Math.floor(Math.random()*TOTAL)+1;randomNumbers=shuffle(Array.from({length:TOTAL},(_,i)=>i+1));results={linear:null,binary:null};startMode('linear');}
+function startMode(selectedMode){mode=selectedMode;comparisons=0;revealed=new Set();low=0;high=TOTAL-1;finished=false;
+el('linearBtn').classList.toggle('active',mode==='linear');el('binaryBtn').classList.toggle('active',mode==='binary');
+el('heading').textContent=mode==='linear'?'Challenge 1: Linear Search (Random Order)':'Challenge 2: Binary Search (Sorted Order)';
+el('instructions').textContent=mode==='linear'?'Reveal cards from LEFT to RIGHT, one at a time.':'Reveal the MIDDLE card (orange outline). Eliminate half after each comparison.';
+const steps=mode==='linear'?['Start with the first card.','Reveal the number and compare it with the target.','If equal, STOP.','Otherwise, move to the next card.','Repeat until the target is found.']:['Start with a SORTED list of numbers.','Find the MIDDLE card of the remaining range.','Reveal the card and compare its number with the target.','If equal, STOP.','If the target is smaller, eliminate the middle card and everything to its RIGHT.','If the target is larger, eliminate the middle card and everything to its LEFT.','Repeat until the target is found.'];
+el('algorithm').replaceChildren();steps.forEach(step=>{const li=document.createElement('li');li.textContent=step;el('algorithm').appendChild(li);});el('message').textContent='';render();}
+function render(){const numbers=mode==='linear'?randomNumbers:Array.from({length:TOTAL},(_,i)=>i+1);const nextIndex=mode==='linear'?comparisons:Math.floor((low+high)/2);
+el('target').textContent=target;el('count').textContent=comparisons;el('remaining').textContent=finished?0:mode==='linear'?TOTAL-comparisons:high-low+1;el('linearResult').textContent=results.linear??'—';el('binaryResult').textContent=results.binary??'—';
+const grid=el('cards');grid.replaceChildren();numbers.forEach((number,index)=>{const card=document.createElement('button');card.type='button';card.className='card';const isRevealed=revealed.has(index);const isEliminated=mode==='linear'?index<comparisons:index<low||index>high;card.textContent=isRevealed?number:'?';card.setAttribute('aria-label',isRevealed?'Card '+(index+1)+': '+number:'Reveal card '+(index+1));if(isRevealed)card.classList.add('revealed');if(isEliminated)card.classList.add('eliminated');if(finished&&number===target)card.classList.add('found');if(!finished&&index===nextIndex)card.classList.add('middle');card.disabled=finished||index!==nextIndex;card.addEventListener('click',()=>compare(number,index));grid.appendChild(card);});
+const unlocked=results.linear!==null&&results.linear>=20;el('challenge').hidden=!unlocked||mode==='binary';
+if(results.linear!==null&&results.binary!==null){const saved=results.linear-results.binary;el('savings').textContent='Binary Search used '+(saved>=0?saved+' fewer':Math.abs(saved)+' more')+' comparisons than Linear Search.';}else{el('savings').textContent='';}}
+function compare(number,index){if(finished)return;comparisons++;revealed.add(index);if(number===target){finished=true;results[mode]=comparisons;el('message').textContent='✓ Found '+target+' in '+comparisons+' comparisons!';}else if(mode==='linear'){el('message').textContent=number+' is not the target. Reveal the next card.';}else if(number<target){low=index+1;el('message').textContent=number+' is too small. Eliminate the left half.';}else{high=index-1;el('message').textContent=number+' is too large. Eliminate the right half.';}render();}
+el('linearBtn').addEventListener('click',()=>startMode('linear'));el('binaryBtn').addEventListener('click',()=>startMode('binary'));el('newBtn').addEventListener('click',newChallenge);el('tryBinary').addEventListener('click',()=>startMode('binary'));newChallenge();
+</script>
+</body>
+</html>
