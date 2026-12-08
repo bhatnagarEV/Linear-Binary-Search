@@ -10,12 +10,13 @@
 <body><main>
 <h1>Linear Search vs. Binary Search</h1>
 <p class="note">Digital Manipulatives — Exploring Computer Science</p>
+<div class="panel"><h2>Student Instructions</h2><ol><li>Find the target number shown below.</li><li>Start with <strong>Linear Search</strong>. <strong>Click the highlighted blue card</strong> to reveal its number. Keep clicking the next highlighted card until you find the target.</li><li>Record the number of comparisons on your worksheet.</li><li>Click <strong>2. Binary Search</strong>. The same numbers are now sorted, but still hidden. <strong>Click the highlighted card with the orange outline</strong> each time.</li><li>Record the Binary Search comparisons and compare your results.</li></ol><p class="note">This activity intentionally places the target among the last 13 cards for Linear Search so you can compare a case that takes many comparisons. Linear Search is not always this slow.</p></div>
 <div class="panel"><div class="buttons"><button class="action active" id="linearBtn">1. Linear Search</button><button class="action" id="binaryBtn">2. Binary Search</button><button class="action" id="newBtn">↻ New Challenge</button></div></div>
 <div class="stats"><div class="stat">Find Number<strong id="target">?</strong></div><div class="stat">Comparisons<strong id="count">0</strong></div><div class="stat">Possible Cards<strong id="remaining">32</strong></div></div>
 <div class="panel"><h2 id="heading">Linear Search</h2><p id="instructions"></p><div id="cards" class="cards"></div><p id="message" aria-live="polite"></p></div>
 <div class="panel"><h3>Algorithm</h3><ol id="algorithm"></ol></div>
 <div class="panel"><h3>Comparison Results</h3><div class="results"><div>Linear Search<div class="result-number" id="linearResult">—</div></div><div>Binary Search<div class="result-number" id="binaryResult">—</div></div></div><div id="challenge" class="challenge" hidden><strong>Comparison Challenge Unlocked!</strong><p>Linear Search took at least 20 comparisons. Now find the SAME target using Binary Search.</p><button class="action primary" id="tryBinary">Try Binary Search</button></div><p id="savings"></p></div>
-<div class="panel"><h3>Student Challenge</h3><ol><li>Complete Linear Search with randomly ordered, face-down cards.</li><li>If Linear Search takes fewer than 20 comparisons, click <strong>New Challenge</strong> and try again.</li><li>Once it takes at least 20 comparisons, complete Binary Search with the <strong>same target</strong>.</li><li>Record both comparison counts on your worksheet.</li><li>Explain why Binary Search is usually more efficient for sorted data.</li></ol><p class="note">Both searches use the same 32 unique random numbers. In Binary Search, the cards are sorted but remain face down. The orange outline identifies the middle card to reveal next.</p></div>
+<div class="panel"><h3>Student Challenge</h3><ol><li>Complete Linear Search with randomly ordered, face-down cards.</li><li>The target is placed so Linear Search takes at least 20 comparisons.</li><li>Once it takes at least 20 comparisons, complete Binary Search with the <strong>same target</strong>.</li><li>Record both comparison counts on your worksheet.</li><li>Explain why Binary Search is usually more efficient for sorted data.</li></ol><p class="note">Both searches use the same 32 unique random numbers. In Binary Search, the cards are sorted but remain face down. The orange outline identifies the middle card to reveal next.</p></div>
 </main>
 <script>
 'use strict';
@@ -29,14 +30,15 @@ function newChallenge(){
   while(unique.size<TOTAL)unique.add(Math.floor(Math.random()*MAX_VALUE)+1);
   sortedNumbers=[...unique].sort((a,b)=>a-b);
   randomNumbers=shuffle([...sortedNumbers]);
-  target=randomNumbers[Math.floor(Math.random()*TOTAL)];
+  // Choose the target from positions 20–32 (1-based) to guarantee 20+ linear comparisons.
+  target=randomNumbers[19+Math.floor(Math.random()*(TOTAL-19))];
   results={linear:null,binary:null};startMode('linear');
 }
 function startMode(selectedMode){
  mode=selectedMode;comparisons=0;revealed=new Set();low=0;high=TOTAL-1;finished=false;
  el('linearBtn').classList.toggle('active',mode==='linear');el('binaryBtn').classList.toggle('active',mode==='binary');
  el('heading').textContent=mode==='linear'?'Challenge 1: Linear Search (Random Order)':'Challenge 2: Binary Search (Sorted Order)';
- el('instructions').textContent=mode==='linear'?'Reveal cards from LEFT to RIGHT, one at a time.':'Reveal the MIDDLE card (orange outline). Eliminate half after each comparison.';
+ el('instructions').textContent=mode==='linear'?'Click the highlighted card to reveal it. Continue left to right.':'Click the highlighted card with the orange outline. Eliminate half after each comparison.';
  const steps=mode==='linear'?['Start with the first card.','Reveal the number and compare it with the target.','If equal, STOP.','Otherwise, move to the next card.','Repeat until the target is found.']:['Start with a SORTED list of numbers.','Find the MIDDLE card of the remaining range.','Reveal the card and compare its number with the target.','If equal, STOP.','If the target is smaller, eliminate the middle card and everything to its RIGHT.','If the target is larger, eliminate the middle card and everything to its LEFT.','Repeat until the target is found.'];
  el('algorithm').replaceChildren();steps.forEach(step=>{const li=document.createElement('li');li.textContent=step;el('algorithm').appendChild(li);});el('message').textContent='';render();
 }
